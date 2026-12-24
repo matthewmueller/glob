@@ -1,11 +1,21 @@
 package internal_test
 
 import (
+	"errors"
+	"path/filepath"
 	"testing"
 
 	"github.com/matryer/is"
 	"github.com/matthewmueller/glob/internal"
 )
+
+func TestSplitUnclosedTerms(t *testing.T) {
+	is := is.New(t)
+	for _, input := range []string{"foo/{bar", "{a,b", "foo/{", "{", "foo/{a,{b,c}"} {
+		_, err := internal.Split(input)
+		is.True(errors.Is(err, filepath.ErrBadPattern))
+	}
+}
 
 func TestSplit(t *testing.T) {
 	is := is.New(t)
@@ -66,4 +76,6 @@ func TestSplit(t *testing.T) {
 	test("**.{md,markdown}", "**.md", "**.markdown")
 	test(`{**,*}/*.svelte{,.js}`, "**/*.svelte", "*/*.svelte", "**/*.svelte.js", "*/*.svelte.js")
 	test("{a,b}/{c,d}", "a/c", "b/c", "a/d", "b/d")
+	test(`foo/\{bar`, `foo/\{bar`)
+	test(`foo/\*`, `foo/\*`)
 }

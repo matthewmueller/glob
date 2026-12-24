@@ -23,11 +23,13 @@ func base(sep rune, pattern string) string {
 outer:
 	for _, part := range parts {
 		lex := lexer.NewLexer(part)
+		text := ""
 	inner:
 		for {
 			token := lex.Next()
 			switch token.Type {
 			case lexer.Text:
+				text += token.Raw
 				continue
 			case lexer.EOF:
 				break inner
@@ -35,7 +37,7 @@ outer:
 				break outer
 			}
 		}
-		segments = append(segments, part)
+		segments = append(segments, text)
 	}
 	if len(segments) == 0 {
 		return "."
