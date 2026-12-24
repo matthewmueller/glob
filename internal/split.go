@@ -3,6 +3,7 @@ package internal
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 
 	"github.com/gobwas/glob/syntax/ast"
 	"github.com/gobwas/glob/syntax/lexer"
@@ -62,7 +63,7 @@ func splitNode(node *ast.Node) (patterns []string, err error) {
 			if !ok {
 				return nil, fmt.Errorf("expected text value, got %T", child.Value)
 			}
-			write(text.Text)
+			write(escapeText(text.Text))
 		case ast.KindList:
 			list, ok := child.Value.(ast.List)
 			if !ok {
@@ -119,4 +120,19 @@ func splitNode(node *ast.Node) (patterns []string, err error) {
 		patterns = append(patterns, prefix)
 	}
 	return patterns, nil
+}
+
+// escapeText keeps literal text literal when a split pattern is compiled
+// again. The parser already removed escapes, so any glob metacharacter in
+// the text must be escaped back before it is written out.
+func escapeText(text string) string {
+	const specials = `\*?[]{}`
+	var out string
+	for _, r := range text {
+		if strings.ContainsRune(specials, r) {
+			out += `\`
+		}
+		out += string(r)
+	}
+	return out
 }

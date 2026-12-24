@@ -76,4 +76,6 @@ func TestSplit(t *testing.T) {
 	test("**.{md,markdown}", "**.md", "**.markdown")
 	test(`{**,*}/*.svelte{,.js}`, "**/*.svelte", "*/*.svelte", "**/*.svelte.js", "*/*.svelte.js")
 	test("{a,b}/{c,d}", "a/c", "b/c", "a/d", "b/d")
+	test(`foo/\{bar`, `foo/\{bar`)
+	test(`foo/\*`, `foo/\*`)
 }

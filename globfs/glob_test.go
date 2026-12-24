@@ -32,6 +32,11 @@ func TestGlob(t *testing.T) {
 	files, err = globfs.Glob(fsys, "foo.md", "bar.md")
 	is.NoErr(err)
 	is.Equal(files, []string{"bar.md", "foo.md"})
+
+	// An escaped brace in one pattern must not break the other patterns.
+	files, err = globfs.Glob(fsys, "foo.md", `\{bar`)
+	is.NoErr(err)
+	is.Equal(files, []string{"foo.md"})
 }
 
 func TestGlobNoPatterns(t *testing.T) {
