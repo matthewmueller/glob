@@ -37,6 +37,12 @@ func TestGlob(t *testing.T) {
 	files, err = globfs.Glob(fsys, "foo.md", `\{bar`)
 	is.NoErr(err)
 	is.Equal(files, []string{"foo.md"})
+
+	// Escaped literal names are walk roots too.
+	star := fstest.MapFS{"*": &fstest.MapFile{Data: []byte("x")}}
+	files, err = globfs.Glob(star, `\*`)
+	is.NoErr(err)
+	is.Equal(files, []string{"*"})
 }
 
 func TestGlobNoPatterns(t *testing.T) {
