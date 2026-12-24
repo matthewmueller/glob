@@ -1,11 +1,21 @@
 package internal_test
 
 import (
+	"errors"
+	"path/filepath"
 	"testing"
 
 	"github.com/matryer/is"
 	"github.com/matthewmueller/glob/internal"
 )
+
+func TestSplitUnclosedTerms(t *testing.T) {
+	is := is.New(t)
+	for _, input := range []string{"foo/{bar", "{a,b", "foo/{", "{", "foo/{a,{b,c}"} {
+		_, err := internal.Split(input)
+		is.True(errors.Is(err, filepath.ErrBadPattern))
+	}
+}
 
 func TestSplit(t *testing.T) {
 	is := is.New(t)

@@ -2,12 +2,16 @@ package internal
 
 import (
 	"fmt"
+	"path/filepath"
 
 	"github.com/gobwas/glob/syntax/ast"
 	"github.com/gobwas/glob/syntax/lexer"
 )
 
 func Split(str string) ([]string, error) {
+	if err := checkTerms(str); err != nil {
+		return nil, err
+	}
 	lex := lexer.NewLexer(str)
 	node, err := ast.Parse(lex)
 	if err != nil {
@@ -18,6 +22,29 @@ func Split(str string) ([]string, error) {
 		return nil, err
 	}
 	return unique(patterns), nil
+}
+
+// checkTerms rejects an unterminated alternation such as "foo/{bar". The
+// gobwas/glob parser silently drops the unmatched brace instead of failing.
+func checkTerms(str string) error {
+	lex := lexer.NewLexer(str)
+	depth := 0
+	for {
+		switch token := lex.Next(); token.Type {
+		case lexer.EOF:
+			if depth > 0 {
+				return filepath.ErrBadPattern
+			}
+			return nil
+		case lexer.TermsOpen:
+			depth++
+		case lexer.TermsClose:
+			depth--
+		case lexer.Error:
+			// Let ast.Parse report lexer errors.
+			return nil
+		}
+	}
 }
 
 func splitNode(node *ast.Node) (patterns []string, err error) {

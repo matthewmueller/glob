@@ -1,6 +1,7 @@
 package glob_test
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 	"testing"
@@ -8,6 +9,18 @@ import (
 	"github.com/matryer/is"
 	"github.com/matthewmueller/glob"
 )
+
+func TestMatchUnclosedTerms(t *testing.T) {
+	is := is.New(t)
+	_, err := glob.Compile("foo/{bar")
+	is.True(errors.Is(err, filepath.ErrBadPattern))
+	ok, err := glob.Match("foo/{bar", "foo/{bar")
+	is.True(errors.Is(err, filepath.ErrBadPattern))
+	is.True(!ok)
+	matches, err := glob.Glob("foo/{bar")
+	is.True(errors.Is(err, filepath.ErrBadPattern))
+	is.Equal(matches, []string(nil))
+}
 
 func TestGlob(t *testing.T) {
 	is := is.New(t)

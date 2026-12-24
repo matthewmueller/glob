@@ -1,11 +1,24 @@
 package internal_test
 
 import (
+	"errors"
+	"path/filepath"
 	"testing"
 
 	"github.com/matryer/is"
 	"github.com/matthewmueller/glob/internal"
 )
+
+func TestCompileUnclosedTerms(t *testing.T) {
+	is := is.New(t)
+	for _, pattern := range []string{"foo/{bar", "{a,b", "foo/{", "{", "foo/{a,{b,c}"} {
+		_, err := internal.Compile('/', pattern)
+		is.True(errors.Is(err, filepath.ErrBadPattern))
+	}
+	m, err := internal.Compile('/', "foo/{a,{b,c},d}")
+	is.NoErr(err)
+	is.True(m.Match("foo/c"))
+}
 
 func TestCompileSinglePattern(t *testing.T) {
 	is := is.New(t)
